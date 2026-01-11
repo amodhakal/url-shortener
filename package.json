@@ -5,7 +5,12 @@
   "main": "src/index.ts",
   "scripts": {
     "dev": "bun run --watch src/index.ts",
-    "start": "bun run src/index.ts"
+    "start": "bun run src/index.ts",
+    "test": "node test-performance.js",
+    "test:throttled": "docker-compose -f docker-compose.test.yml up --build -d && echo 'Waiting for services...' && sleep 10 && echo 'Run: API_URL=http://localhost:3000 node test-performance.js'",
+    "test:stop": "docker-compose -f docker-compose.test.yml down",
+    "lint": "echo 'No lint configured'",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "express": "^4.18.2",

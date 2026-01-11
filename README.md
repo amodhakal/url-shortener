@@ -1,15 +1,22 @@
 # url-shortener
 
-To install dependencies:
+Testing how redis can improve performance.
 
-```bash
-bun install
-```
+## With two caches, L1 and L2
 
-To run:
+Total time: 7052ms
 
-```bash
-bun run src/index.ts
-```
+Shortening:
 
-This project was created using `bun init` in bun v1.3.5. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+- Total: 100
+- Success: 99
+- Failed: 1
+- Throughput: 75.11 URLs/sec
+
+Redirects:
+
+- Total: 9900
+- Success: 9900
+- Failed: 0
+- Status codes: {"302":9900}
+- Throughput: 1726.54 redirects/sec
