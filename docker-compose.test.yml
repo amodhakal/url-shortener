@@ -22,23 +22,6 @@ services:
     mem_limit: 256m
     cpu_shares: 512
 
-  redis:
-    image: redis:latest
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-    deploy:
-      resources:
-        limits:
-          cpus: '0.2'
-          memory: 128M
-    mem_limit: 128m
-    cpu_shares: 256
-
   app:
     build: .
     ports:
@@ -48,12 +31,9 @@ services:
       DB_USER: user
       DB_PASSWORD: password
       DB_NAME: urlshortener
-      REDIS_HOST: redis
       BASE_URL: http://localhost:3000
     depends_on:
       postgres:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     deploy:
       resources:

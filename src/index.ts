@@ -1,6 +1,5 @@
 import express from "express";
 import { Client } from "pg";
-import { createClient } from "redis";
 import { nanoid } from "nanoid";
 
 const app = express();
@@ -18,7 +17,6 @@ function isValidUrl(url: string): boolean {
 const shutdown = async () => {
   console.log("Shutting down gracefully...");
   await db.end();
-  await redis.quit();
   process.exit(0);
 };
 
@@ -40,26 +38,11 @@ const db = new Client({
   database: process.env.DB_NAME || "urlshortener",
 });
 
-const redis = createClient({
-  socket: {
-    host: process.env.REDIS_HOST || "localhost",
-    port: parseInt(process.env.REDIS_PORT || "6379"),
-  },
-});
-
 try {
   await db.connect();
   console.log("PostgreSQL connected");
 } catch (err) {
   console.error("Failed to connect to PostgreSQL:", err);
-  process.exit(1);
-}
-
-try {
-  await redis.connect();
-  console.log("Redis connected");
-} catch (err) {
-  console.error("Failed to connect to Redis:", err);
   process.exit(1);
 }
 
@@ -77,8 +60,6 @@ app.post("/shorten", async (req, res) => {
       url,
     ]);
 
-    await redis.set(shortCode, url, { EX: 300 });
-
     res.json({
       shortUrl: `${process.env.BASE_URL || "http://localhost:3000"}/${shortCode}`,
     });
@@ -94,21 +75,14 @@ app.get("/:shortCode", async (req, res) => {
     if (shortCode.length > 10)
       return res.status(400).json({ error: "Invalid short code" });
 
-    const cached = await redis.get(shortCode);
-    let url: string;
-    if (cached) {
-      url = cached;
-    } else {
-      const result = await db.query(
-        "SELECT long_url FROM urls WHERE short_code = $1",
-        [shortCode],
-      );
-      if (result.rows.length === 0)
-        return res.status(404).json({ error: "Not found" });
-      url = result.rows[0].long_url;
-      await redis.set(shortCode, url, { EX: 300 });
-    }
+    const result = await db.query(
+      "SELECT long_url FROM urls WHERE short_code = $1",
+      [shortCode],
+    );
+    if (result.rows.length === 0)
+      return res.status(404).json({ error: "Not found" });
 
+    const url = result.rows[0].long_url;
     res.redirect(url);
   } catch (error) {
     console.error(error);

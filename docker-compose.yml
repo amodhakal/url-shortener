@@ -15,16 +15,6 @@ services:
       timeout: 3s
       retries: 5
 
-  redis:
-    image: redis:latest
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-
   app:
     build: .
     ports:
@@ -34,10 +24,7 @@ services:
       DB_USER: user
       DB_PASSWORD: password
       DB_NAME: urlshortener
-      REDIS_HOST: redis
       BASE_URL: http://localhost:3000
     depends_on:
       postgres:
-        condition: service_healthy
-      redis:
         condition: service_healthy
